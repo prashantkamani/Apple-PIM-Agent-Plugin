@@ -431,6 +431,9 @@ mail-cli smtp-send --to "user@example.com" --subject "Hello" \
   --from "me@icloud.com" --html-file ./body.html
 
 calendar-cli create --title "Meeting" --start "tomorrow 2pm" --attendees '[{"email":"a@example.com"}]'
+calendar-cli create --title "Focus" --start "tomorrow 9am" --duration 120 --availability free
+calendar-cli update --id "<event-id>" --all-day      # --no-all-day makes it timed again
+calendar-cli update --id "<event-id>" --availability tentative
 ```
 
 ### Direct SQLite read path (`--engine sqlite`)

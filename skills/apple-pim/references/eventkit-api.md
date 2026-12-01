@@ -30,6 +30,12 @@ isn't readable, the command keeps EventKit's value. Check `auth-status` →
 read the store carries `"engine": "sqlite"`. `--engine sqlite` makes an unreadable store an
 error; `--engine eventkit` skips the store. Writes never read the store.
 
+`create`, `update` and `batch-create` set availability with `--availability busy|free|tentative|unavailable`
+(`availability` in a batch item). A calendar whose `supportedEventAvailabilities` excludes the value
+ignores it, so the write's `verification` reports `availabilityMatch: false` with the stored value.
+`update --all-day` / `--no-all-day` sets or clears `isAllDay`; an all-day event is stored from local
+midnight, so verification compares its start and end by date.
+
 ## Reminders
 
 Reminders are represented by `EKReminder`:

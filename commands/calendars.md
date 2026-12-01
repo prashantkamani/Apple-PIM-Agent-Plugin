@@ -38,7 +38,9 @@ Use `calendar` with action `search` to find events by title, notes, or location:
 ### Create Event
 Use `calendar` with action `create` to create a new event:
 - Required: `title`, `start` (date/time)
-- Optional: `end` OR `duration` (minutes), `calendar`, `location`, `notes`, `allDay`, `alarm` (minutes before), `url`, `recurrence`
+- Optional: `end` OR `duration` (minutes), `calendar`, `location`, `notes`, `allDay`, `availability`, `alarm` (minutes before), `url`, `recurrence`
+- `availability`: `busy`, `free`, `tentative`, or `unavailable` (omit for the calendar's default)
+- Zero-length event (a deadline or marker): pass `end` equal to `start`
 
 ### Batch Create
 Use `calendar` with action `batch_create` to create multiple events in one transaction:
@@ -48,7 +50,10 @@ Use `calendar` with action `batch_create` to create multiple events in one trans
 ### Update Event
 Use `calendar` with action `update` to modify an existing event:
 - Required: `id` (event ID from list/search)
-- Optional: `title`, `start`, `end`, `location`, `notes`, `url`, `recurrence`, `futureEvents`
+- Optional: `title`, `start`, `end`, `location`, `notes`, `url`, `allDay`, `availability`, `recurrence`, `futureEvents`
+- `allDay: true` makes the event all-day, `allDay: false` makes it timed (pass `start` and `end` too, or it spans the whole day); omit to leave it unchanged
+- `availability`: `busy`, `free`, `tentative`, or `unavailable`; omit to leave it unchanged
+- The response's `verification` reports `allDayMatch` / `availabilityMatch` when those were requested; a calendar that does not support availability stores none, which shows as `availabilityMatch: false`
 - For recurring events: use `futureEvents: true` to apply changes to all future occurrences
 - To remove recurrence: set `recurrence.frequency` to `"none"`
 
