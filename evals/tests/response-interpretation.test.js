@@ -29,16 +29,6 @@ describe("Category 2: Response Interpretation", () => {
   });
 
   describe("availability verification", () => {
-    // calendar-cli reports availabilityMatch when a write requested availability; a calendar
-    // that cannot store it reports notSupported, and allFieldsMatch turns false.
-    it("shows a dropped availability as a mismatch", () => {
-      const fixture = loadFixture("calendar", "update-availability-mismatch");
-      expect(fixture.verification.requestedAvailability).toBe("free");
-      expect(fixture.verification.storedAvailability).toBe("notSupported");
-      expect(fixture.verification.availabilityMatch).toBe(false);
-      expect(fixture.verification.allFieldsMatch).toBe(false);
-    });
-
     it("reaches the agent unchanged through the calendar tool layer", async () => {
       const fixture = loadFixture("calendar", "update-availability-mismatch");
       const mockCLI = createMockCLI({ "calendar-cli:update": fixture });

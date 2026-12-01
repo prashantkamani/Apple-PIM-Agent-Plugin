@@ -137,6 +137,15 @@ describe("Category 1: Tool Call Correctness", () => {
     });
   });
 
+  it("passes batch-create availability in the event JSON", async () => {
+    const events = [{ title: "Focus", start: "2026-03-15T10:00:00", availability: "free" }];
+    const mockCLI = createMockCLI({});
+    await handleCalendar({ action: "batch_create", events }, mockCLI);
+    expect(mockCLI).toHaveBeenCalledWith("calendar-cli", [
+      "batch-create", "--json", JSON.stringify(events),
+    ]);
+  });
+
   describe("recurrence serialization", () => {
     it("serializes recurrence as JSON string", () => {
       const recurrence = { frequency: "weekly", daysOfTheWeek: ["monday"] };

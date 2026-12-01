@@ -405,10 +405,7 @@ func participantRoleString(_ role: EKParticipantRole) -> String {
 
 // MARK: - Write Verification
 
-/// Build a verification dict comparing requested inputs against stored event values.
-/// Gives calling agents an immediate signal if date parsing produced wrong times.
-/// An all-day event is stored from local midnight, so it matches by local date; a timed one
-/// matches the instant (tolerating 1s for rounding).
+/// All-day verification uses the local date. Timed comparisons allow less than one second for rounding.
 func datesMatch(stored: Date, requested: Date, allDay: Bool) -> Bool {
     if allDay {
         return Calendar.current.isDate(stored, inSameDayAs: requested)
@@ -416,6 +413,7 @@ func datesMatch(stored: Date, requested: Date, allDay: Bool) -> Bool {
     return abs(stored.timeIntervalSince(requested)) < 1.0
 }
 
+/// Compare requested inputs with the saved event and report each mismatch.
 func buildVerification(
     event: EKEvent,
     requestedStart: String,
@@ -427,7 +425,6 @@ func buildVerification(
     let storedStart = formatDate(event.startDate)
     let storedEnd = formatDate(event.endDate)
 
-    // Re-parse the requested strings to compare as Date values
     let startMatch: Bool
     if let requestedDate = parseDate(requestedStart) {
         startMatch = datesMatch(stored: event.startDate, requested: requestedDate, allDay: event.isAllDay)
@@ -1077,13 +1074,12 @@ struct UpdateEvent: AsyncParsableCommand {
         commandName: "update",
         abstract: "Update an existing event",
         discussion: """
-            Only the fields you pass change.
-
             Convert an all-day event to a timed one:
-              calendar-cli update --id <event-id> --no-all-day --start "2026-03-20 09:00" --end "2026-03-20 10:00"
+              calendar-cli update --id "<event-id>" --no-all-day \\
+                --start "2026-03-20 09:00" --end "2026-03-20 10:00"
 
             Convert a timed event to all-day:
-              calendar-cli update --id <event-id> --all-day --start "2026-03-20"
+              calendar-cli update --id "<event-id>" --all-day --start "2026-03-20"
             """
     )
 
@@ -1183,7 +1179,6 @@ struct UpdateEvent: AsyncParsableCommand {
             "event": eventToDict(event)
         ]
 
-        // Include verification when start, end, all-day or availability was updated
         if start != nil || end != nil || allDay != nil || availability != nil {
             result["verification"] = buildVerification(
                 event: event,
@@ -1199,9 +1194,7 @@ struct UpdateEvent: AsyncParsableCommand {
     }
 }
 
-/// Apply update's all-day and date changes. The mode is set first, so supplied dates are stored
-/// in the new mode: `--no-all-day --start X --end Y` stores X..Y, and `--all-day --start D` stores
-/// day D. A mode change with no dates keeps the existing range.
+/// EventKit interprets the date setters in the event's current all-day mode.
 func applyScheduleChanges(to event: EKEvent, allDay: Bool?, start: String?, end: String?) throws {
     if let newAllDay = allDay, newAllDay != event.isAllDay {
         event.isAllDay = newAllDay

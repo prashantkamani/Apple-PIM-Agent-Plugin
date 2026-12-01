@@ -4,7 +4,6 @@ import XCTest
 
 /// All-day and availability on create/update, and what verification reports for them.
 /// No access request: unsaved events and argument parsing touch no calendar data and no TCC.
-/// Dates come from local strings, so the tests hold in any time zone.
 final class WriteAllDayAvailabilityTests: XCTestCase {
 
     private func unsavedEvent(start: String, minutes: Int = 60, allDay: Bool = false) -> EKEvent {
@@ -84,9 +83,12 @@ final class WriteAllDayAvailabilityTests: XCTestCase {
     }
 
     func testAllDayVerificationComparesByDate() {
-        // EventKit stores an all-day event from local midnight; a requested time of day is not a mismatch.
-        let event = unsavedEvent(start: "2026-03-20 14:30", allDay: true)
-        let v = buildVerification(event: event, requestedStart: "2026-03-20 14:30", requestedEnd: "2026-03-20 15:30",
+        let event = unsavedEvent(start: "2026-03-20 08:00", allDay: true)
+        let requestedStart = "2026-03-20 14:30"
+        let requestedEnd = "2026-03-20 15:30"
+        XCTAssertNotEqual(event.startDate, parseDate(requestedStart))
+        XCTAssertNotEqual(event.endDate, parseDate(requestedEnd))
+        let v = buildVerification(event: event, requestedStart: requestedStart, requestedEnd: requestedEnd,
                                   requestedCalendar: nil, requestedAllDay: true)
         XCTAssertEqual(v["startMatch"] as? Bool, true)
         XCTAssertEqual(v["endMatch"] as? Bool, true)
@@ -134,8 +136,7 @@ final class WriteAllDayAvailabilityTests: XCTestCase {
         XCTAssertEqual(v["allFieldsMatch"] as? Bool, true)
     }
 
-    func testUpdateWithoutStartVerifiesAgainstTheStoredStart() {
-        // update passes the stored start, ISO-formatted, when --start was not given.
+    func testVerificationAcceptsAnISOFormattedStart() {
         for allDay in [false, true] {
             let event = unsavedEvent(start: "2026-03-20 14:30", allDay: allDay)
             let v = buildVerification(event: event, requestedStart: ISO8601DateFormatter().string(from: event.startDate),
@@ -167,7 +168,7 @@ final class WriteAllDayAvailabilityTests: XCTestCase {
 
     // MARK: - Update schedule changes
 
-    func testClearingAllDayWithBoundsStoresExactlyThoseBounds() throws {
+    func testClearingAllDayAppliesBothTimedBounds() throws {
         let event = unsavedEvent(start: "2026-03-20 00:00", allDay: true)
         try applyScheduleChanges(to: event, allDay: false, start: "2026-03-20 09:00", end: "2026-03-20 10:00")
         XCTAssertFalse(event.isAllDay)
@@ -175,7 +176,7 @@ final class WriteAllDayAvailabilityTests: XCTestCase {
         XCTAssertEqual(event.endDate, parseDate("2026-03-20 10:00"))
     }
 
-    func testSettingAllDayWithAStartStoresThatDay() throws {
+    func testSettingAllDayAppliesTheRequestedStartDay() throws {
         let event = unsavedEvent(start: "2026-03-20 14:30")
         try applyScheduleChanges(to: event, allDay: true, start: "2026-03-22", end: nil)
         XCTAssertTrue(event.isAllDay)
