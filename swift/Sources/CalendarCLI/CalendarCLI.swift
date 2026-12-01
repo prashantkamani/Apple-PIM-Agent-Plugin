@@ -984,7 +984,7 @@ struct CreateEvent: AsyncParsableCommand {
     @Flag(name: .long, help: "All-day event")
     var allDay: Bool = false
 
-    @Option(name: .long, help: "Availability: busy, free, tentative, or unavailable (default: the calendar's)")
+    @Option(name: .long, help: "Availability: busy, free, tentative, or unavailable (default: EventKit's)")
     var availability: AvailabilityChoice?
 
     @Option(name: .long, help: "Alarm minutes before event (can specify multiple)")

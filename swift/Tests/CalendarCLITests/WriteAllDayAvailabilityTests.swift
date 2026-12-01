@@ -125,6 +125,27 @@ final class WriteAllDayAvailabilityTests: XCTestCase {
         XCTAssertEqual(v["allFieldsMatch"] as? Bool, false)
     }
 
+    func testZeroLengthVerificationMatches() {
+        let event = unsavedEvent(start: "2026-03-20 17:00", minutes: 0)
+        let v = buildVerification(event: event, requestedStart: "2026-03-20 17:00", requestedEnd: "2026-03-20 17:00",
+                                  requestedCalendar: nil)
+        XCTAssertEqual(v["startMatch"] as? Bool, true)
+        XCTAssertEqual(v["endMatch"] as? Bool, true)
+        XCTAssertEqual(v["allFieldsMatch"] as? Bool, true)
+    }
+
+    func testUpdateWithoutStartVerifiesAgainstTheStoredStart() {
+        // update passes the stored start, ISO-formatted, when --start was not given.
+        for allDay in [false, true] {
+            let event = unsavedEvent(start: "2026-03-20 14:30", allDay: allDay)
+            let v = buildVerification(event: event, requestedStart: ISO8601DateFormatter().string(from: event.startDate),
+                                      requestedEnd: nil, requestedCalendar: nil, requestedAvailability: .busy)
+            XCTAssertEqual(v["startMatch"] as? Bool, true, "allDay=\(allDay)")
+            XCTAssertEqual(v["endMatch"] as? Bool, true, "allDay=\(allDay)")
+            XCTAssertEqual(v["availabilityMatch"] as? Bool, false, "allDay=\(allDay)")
+        }
+    }
+
     func testDatesMatchByDayOnlyForAllDay() {
         let morning = parseDate("2026-03-20 08:00")!
         let evening = parseDate("2026-03-20 20:00")!

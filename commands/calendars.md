@@ -39,7 +39,7 @@ Use `calendar` with action `search` to find events by title, notes, or location:
 Use `calendar` with action `create` to create a new event:
 - Required: `title`, `start` (date/time)
 - Optional: `end` OR `duration` (minutes), `calendar`, `location`, `notes`, `allDay`, `availability`, `alarm` (minutes before), `url`, `recurrence`
-- `availability`: `busy`, `free`, `tentative`, or `unavailable` (omit for the calendar's default)
+- `availability`: `busy`, `free`, `tentative`, or `unavailable` (omit for EventKit's default)
 - Zero-length event (a deadline or marker): pass `end` equal to `start`
 
 ### Batch Create
