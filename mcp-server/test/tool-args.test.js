@@ -85,6 +85,16 @@ describe("buildCalendarCreateArgs", () => {
     expect(args[idx2 + 1]).toBe("720");
   });
 
+  it("passes an explicit zero duration, omits an absent one, and lets end win", () => {
+    const base = { title: "Deadline", start: "2026-03-01 17:00" };
+    const zero = buildCalendarCreateArgs({ ...base, duration: 0 }, null);
+    expect(zero.slice(zero.indexOf("--duration"), zero.indexOf("--duration") + 2)).toEqual(["--duration", "0"]);
+    expect(buildCalendarCreateArgs(base, null)).not.toContain("--duration");
+    const both = buildCalendarCreateArgs({ ...base, end: "2026-03-01 18:00", duration: 0 }, null);
+    expect(both).toContain("--end");
+    expect(both).not.toContain("--duration");
+  });
+
   it("passes --availability and never --no-all-day on create", () => {
     const args = buildCalendarCreateArgs(
       { title: "Focus", start: "2026-03-01 14:00", availability: "free", allDay: false },

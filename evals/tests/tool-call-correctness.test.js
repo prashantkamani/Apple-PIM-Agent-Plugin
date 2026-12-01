@@ -122,6 +122,13 @@ describe("Category 1: Tool Call Correctness", () => {
       expect(args).not.toContain("--no-all-day");
     });
 
+    it("passes a zero-length event as duration 0", async () => {
+      const args = await runCalendar({
+        action: "create", title: "Deadline", start: "2026-03-15T17:00:00", duration: 0,
+      });
+      expect(argsPairPresent(args, "--duration", "0")).toBe(true);
+    });
+
     it("passes a zero-length event as end equal to start", async () => {
       const args = await runCalendar({
         action: "create", title: "Deadline", start: "2026-03-15T17:00:00", end: "2026-03-15T17:00:00",

@@ -46,6 +46,18 @@ describe("Category 2: Response Interpretation", () => {
       const result = await wrapped({ action: "update", id: "E9999-AVAIL", availability: "free" }, mockCLI);
       expect(result.verification).toEqual(fixture.verification);
     });
+
+    it("survives field selection", async () => {
+      const fixture = loadFixture("calendar", "update-availability-mismatch");
+      const mockCLI = createMockCLI({ "calendar-cli:update": fixture });
+      const wrapped = withAgentDX("calendar", handleCalendar);
+      const result = await wrapped(
+        { action: "update", id: "E9999-AVAIL", availability: "free", fields: ["id", "title"] },
+        mockCLI,
+      );
+      expect(result.verification.availabilityMatch).toBe(false);
+      expect(result.verification.allFieldsMatch).toBe(false);
+    });
   });
 
   describe("field selection preserves verification", () => {

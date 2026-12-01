@@ -40,7 +40,7 @@ Use `calendar` with action `create` to create a new event:
 - Required: `title`, `start` (date/time)
 - Optional: `end` OR `duration` (minutes), `calendar`, `location`, `notes`, `allDay`, `availability`, `alarm` (minutes before), `url`, `recurrence`
 - `availability`: `busy`, `free`, `tentative`, or `unavailable` (omit for EventKit's default)
-- Zero-length event (a deadline or marker): pass `end` equal to `start`
+- Zero-length event (a deadline or marker): pass `duration: 0` or `end` equal to `start`. An omitted `duration` (and no `end`) gives one hour, so a client that fills omitted numbers with 0 must leave `duration` out to get the default
 
 ### Batch Create
 Use `calendar` with action `batch_create` to create multiple events in one transaction:
@@ -51,7 +51,7 @@ Use `calendar` with action `batch_create` to create multiple events in one trans
 Use `calendar` with action `update` to modify an existing event:
 - Required: `id` (event ID from list/search)
 - Optional: `title`, `start`, `end`, `location`, `notes`, `url`, `allDay`, `availability`, `recurrence`, `futureEvents`
-- `allDay: true` makes the event all-day, `allDay: false` makes it timed (pass `start` and `end` too, or it spans the whole day); omit to leave it unchanged
+- `allDay: true` makes the event all-day, `allDay: false` makes it timed; omit to leave it unchanged. Alone, either keeps the existing date range: to retime, pass both `start` and `end` (e.g. `allDay: false, start: "2026-03-20 09:00", end: "2026-03-20 10:00"`)
 - `availability`: `busy`, `free`, `tentative`, or `unavailable`; omit to leave it unchanged
 - The response's `verification` reports `allDayMatch` / `availabilityMatch` when those were requested; a calendar that does not support availability stores none, which shows as `availabilityMatch: false`
 - For recurring events: use `futureEvents: true` to apply changes to all future occurrences

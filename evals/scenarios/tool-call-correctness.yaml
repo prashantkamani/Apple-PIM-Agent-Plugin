@@ -28,12 +28,11 @@ cases:
 
   - id: cal-create-zero-duration
     tool: calendar
-    description: "A zero-length event passes end equal to start (a duration of 0 is treated as absent)"
-    input: { action: create, title: "Deadline", start: "2026-03-15T17:00:00", end: "2026-03-15T17:00:00" }
+    description: "A zero duration is passed, not dropped"
+    input: { action: create, title: "Deadline", start: "2026-03-15T17:00:00", duration: 0 }
     expect:
       cli_args_pairs:
-        - ["--start", "2026-03-15T17:00:00"]
-        - ["--end", "2026-03-15T17:00:00"]
+        - ["--duration", "0"]
 
   - id: cal-create-availability
     tool: calendar
