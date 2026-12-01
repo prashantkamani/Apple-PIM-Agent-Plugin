@@ -146,6 +146,56 @@ final class WriteAllDayAvailabilityTests: XCTestCase {
         }
     }
 
+    func testRequestedCalendarMatchesByIdentifierOrTitle() {
+        // The resolver accepts a calendar's identifier as well as its title.
+        let store = EKEventStore()
+        let calendar = EKCalendar(for: .event, eventStore: store)
+        calendar.title = "Work"
+        let event = EKEvent(eventStore: store)
+        event.startDate = parseDate("2026-03-20 14:30")!
+        event.endDate = event.startDate.addingTimeInterval(3600)
+        event.calendar = calendar
+        for requested in [calendar.calendarIdentifier, "work", "Work"] {
+            let v = buildVerification(event: event, requestedStart: "2026-03-20 14:30", requestedEnd: nil,
+                                      requestedCalendar: requested)
+            XCTAssertEqual(v["calendarMatch"] as? Bool, true, requested)
+        }
+        let other = buildVerification(event: event, requestedStart: "2026-03-20 14:30", requestedEnd: nil,
+                                      requestedCalendar: "Home")
+        XCTAssertEqual(other["calendarMatch"] as? Bool, false)
+    }
+
+    // MARK: - Update schedule changes
+
+    func testClearingAllDayWithBoundsStoresExactlyThoseBounds() throws {
+        let event = unsavedEvent(start: "2026-03-20 00:00", allDay: true)
+        try applyScheduleChanges(to: event, allDay: false, start: "2026-03-20 09:00", end: "2026-03-20 10:00")
+        XCTAssertFalse(event.isAllDay)
+        XCTAssertEqual(event.startDate, parseDate("2026-03-20 09:00"))
+        XCTAssertEqual(event.endDate, parseDate("2026-03-20 10:00"))
+    }
+
+    func testSettingAllDayWithAStartStoresThatDay() throws {
+        let event = unsavedEvent(start: "2026-03-20 14:30")
+        try applyScheduleChanges(to: event, allDay: true, start: "2026-03-22", end: nil)
+        XCTAssertTrue(event.isAllDay)
+        XCTAssertTrue(Calendar.current.isDate(event.startDate, inSameDayAs: parseDate("2026-03-22")!))
+    }
+
+    func testClearingAllDayAloneKeepsTheExistingRange() throws {
+        let event = unsavedEvent(start: "2026-03-20 14:30", allDay: true)
+        let (start, end) = (event.startDate, event.endDate)
+        try applyScheduleChanges(to: event, allDay: false, start: nil, end: nil)
+        XCTAssertFalse(event.isAllDay)
+        XCTAssertEqual(event.startDate, start)
+        XCTAssertEqual(event.endDate, end)
+    }
+
+    func testScheduleChangesRefuseAnInvalidDate() {
+        let event = unsavedEvent(start: "2026-03-20 14:30")
+        XCTAssertThrowsError(try applyScheduleChanges(to: event, allDay: nil, start: "not a date", end: nil))
+    }
+
     func testDatesMatchByDayOnlyForAllDay() {
         let morning = parseDate("2026-03-20 08:00")!
         let evening = parseDate("2026-03-20 20:00")!

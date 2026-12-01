@@ -447,6 +447,7 @@ func buildVerification(
     if let reqCal = requestedCalendar {
         let storedCal = event.calendar?.title ?? ""
         calendarMatch = storedCal.lowercased() == reqCal.lowercased()
+            || event.calendar?.calendarIdentifier == reqCal
     } else {
         calendarMatch = true
     }
@@ -1100,7 +1101,7 @@ struct UpdateEvent: AsyncParsableCommand {
     @Option(name: .long, help: "New URL")
     var url: String?
 
-    @Flag(name: .long, inversion: .prefixedNo, help: "Make the event all-day, or timed with --no-all-day (default: unchanged)")
+    @Flag(name: .long, inversion: .prefixedNo, help: "Make the event all-day, or timed with --no-all-day; alone it keeps the existing date range, so pass --start and --end to retime (default: unchanged)")
     var allDay: Bool?
 
     @Option(name: .long, help: "New availability: busy, free, tentative, or unavailable")
@@ -1130,21 +1131,7 @@ struct UpdateEvent: AsyncParsableCommand {
         if let newTitle = title {
             event.title = newTitle
         }
-        if let newStart = start {
-            guard let date = parseDate(newStart) else {
-                throw CLIError.invalidInput("Invalid start date: \(newStart)")
-            }
-            event.startDate = date
-        }
-        if let newEnd = end {
-            guard let date = parseDate(newEnd) else {
-                throw CLIError.invalidInput("Invalid end date: \(newEnd)")
-            }
-            event.endDate = date
-        }
-        if let newAllDay = allDay {
-            event.isAllDay = newAllDay
-        }
+        try applyScheduleChanges(to: event, allDay: allDay, start: start, end: end)
         if let choice = availability {
             event.availability = choice.eventKit
         }
@@ -1200,6 +1187,27 @@ struct UpdateEvent: AsyncParsableCommand {
         }
 
         outputJSON(result)
+    }
+}
+
+/// Apply update's all-day and date changes. The mode is set first, so supplied dates are stored
+/// in the new mode: `--no-all-day --start X --end Y` stores X..Y, and `--all-day --start D` stores
+/// day D. A mode change with no dates keeps the existing range.
+func applyScheduleChanges(to event: EKEvent, allDay: Bool?, start: String?, end: String?) throws {
+    if let newAllDay = allDay, newAllDay != event.isAllDay {
+        event.isAllDay = newAllDay
+    }
+    if let newStart = start {
+        guard let date = parseDate(newStart) else {
+            throw CLIError.invalidInput("Invalid start date: \(newStart)")
+        }
+        event.startDate = date
+    }
+    if let newEnd = end {
+        guard let date = parseDate(newEnd) else {
+            throw CLIError.invalidInput("Invalid end date: \(newEnd)")
+        }
+        event.endDate = date
     }
 }
 

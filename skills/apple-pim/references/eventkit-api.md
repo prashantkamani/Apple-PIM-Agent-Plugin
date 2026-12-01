@@ -33,8 +33,10 @@ error; `--engine eventkit` skips the store. Writes never read the store.
 `create`, `update` and `batch-create` set availability with `--availability busy|free|tentative|unavailable`
 (`availability` in a batch item). EventKit ignores the value on an event whose calendar supports no
 availability, so the write's `verification` reports `availabilityMatch: false` with the stored value.
-`update --all-day` / `--no-all-day` sets or clears `isAllDay`; an all-day event is stored from local
-midnight, so verification compares its start and end by date.
+`update --all-day` / `--no-all-day` sets or clears `isAllDay`. Alone it keeps the existing date range;
+to retime, pass both bounds (`--no-all-day --start "2026-03-20 09:00" --end "2026-03-20 10:00"`), which
+are applied after the mode change. An all-day event is stored from local midnight, so verification
+compares its start and end by date.
 
 ## Reminders
 
