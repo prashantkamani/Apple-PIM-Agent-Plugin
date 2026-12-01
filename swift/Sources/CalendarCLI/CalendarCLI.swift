@@ -1075,7 +1075,16 @@ struct CreateEvent: AsyncParsableCommand {
 struct UpdateEvent: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "update",
-        abstract: "Update an existing event"
+        abstract: "Update an existing event",
+        discussion: """
+            Only the fields you pass change.
+
+            Convert an all-day event to a timed one:
+              calendar-cli update --id <event-id> --no-all-day --start "2026-03-20 09:00" --end "2026-03-20 10:00"
+
+            Convert a timed event to all-day:
+              calendar-cli update --id <event-id> --all-day --start "2026-03-20"
+            """
     )
 
     @OptionGroup var pimOptions: PIMOptions
