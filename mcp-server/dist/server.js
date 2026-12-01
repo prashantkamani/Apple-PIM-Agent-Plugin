@@ -50639,6 +50639,15 @@ function withAgentDX(toolName, handler) {
         description: schema.description
       };
     }
+    if (toolName === "calendar" && (args.action === "create" || args.action === "update")) {
+      if (args.allDay !== void 0 && typeof args.allDay !== "boolean") {
+        throw new Error("allDay must be a boolean");
+      }
+      const values = toolSchemaMap.calendar.inputSchema.properties.availability.enum;
+      if (args.availability !== void 0 && !values.includes(args.availability)) {
+        throw new Error("Invalid availability (expected " + values.join(", ") + ")");
+      }
+    }
     if (args.dryRun) {
       if (isMutation(toolName, args.action)) {
         return buildDryRunResponse(toolName, args);
