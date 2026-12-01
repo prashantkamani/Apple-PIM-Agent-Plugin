@@ -30,13 +30,16 @@ isn't readable, the command keeps EventKit's value. Check `auth-status` →
 read the store carries `"engine": "sqlite"`. `--engine sqlite` makes an unreadable store an
 error; `--engine eventkit` skips the store. Writes never read the store.
 
-`create`, `update` and `batch-create` set availability with `--availability busy|free|tentative|unavailable`
-(`availability` in a batch item). EventKit ignores the value on an event whose calendar supports no
-availability, so the write's `verification` reports `availabilityMatch: false` with the stored value.
-To convert an all-day event to a timed one, pass
-`update --no-all-day --start "2026-03-20 09:00" --end "2026-03-20 10:00"`; `update --all-day` does the
-reverse. The bounds are applied after the mode change; the flag alone keeps the existing date range. An all-day event is stored from local midnight, so verification
-compares its start and end by date.
+`create` and `update` accept `--availability` with `busy`, `free`, `tentative`, or
+`unavailable`. For `batch-create`, set `availability` on the event object in
+`--json`. Single creates and updates that request availability report the
+stored value and `availabilityMatch` in `verification`.
+
+To convert an all-day event to a timed one, use `update --no-all-day` with
+`--start` and `--end`. Use `update --all-day` to make an event all-day. The
+mode changes before the supplied bounds are applied. With neither bound
+supplied, the flag keeps the existing date range. For all-day events,
+verification compares supplied bounds by host-local calendar day.
 
 ## Reminders
 
